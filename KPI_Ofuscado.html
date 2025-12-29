@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Supervisor De Seguridad - Chile</title>
+ 
+  <!-- 🔑 Soporte para "Añadir a pantalla de inicio" -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Supervisor SSPP">
+  <meta name="theme-color" content="#1a5f23">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  
+  <!-- 🖼️ Ícono con tu imagen -->
+  <link rel="icon" href="https://i.ibb.co/Vc8Mt4YM/SSPP.png">
+  <link rel="apple-touch-icon" href="https://i.ibb.co/Vc8Mt4YM/SSPP.png">
+
+  <style>
+    body{font-family:Arial,sans-serif;background:#f5f7fa;color:#333;padding:10px;margin:0}.container{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:15px}.panel{background:white;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.1);padding:15px}.left-panel{flex:2;min-width:300px}.right-panel{flex:1;min-width:280px}h1,h2{color:#1a5f23;margin-top:0;font-size:1.3em}h3{font-size:1.1em;margin:12px 0 6px 0;color:#2c7be5}.btn{background:#1a5f23;color:white;border:none;padding:8px 12px;border-radius:5px;cursor:pointer;font-weight:bold;margin:4px 0;width:100%;font-size:.95em}.btn-red{background:#c0392b;padding:4px 8px!important;font-size:.8em;width:auto!important}.btn-blue{background:#2c7be5}.btn-export{background:#8e44ad}.btn-toggle{background:#555;font-size:.9em;padding:6px}input,textarea{width:100%;padding:6px;margin:4px 0;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}.inst-card{margin:12px 0;padding:15px;border-radius:8px;position:relative;display:none}.inst-header{font-weight:bold;font-size:1.1em;padding-bottom:8px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:8px}.status-badge{padding:2px 8px;border-radius:12px;font-size:.85em;font-weight:bold}.status-red{background:#ffebee;color:#c62828}.status-green{background:#e8f5e9;color:#2e7d32}.ref-section{margin:12px 0;padding:12px;background:#f9fbf9;border-radius:6px}.kpi-item,.risk-item{display:flex;gap:8px;margin:6px 0;align-items:center}.kpi-label-input{flex:1;font-size:.95em;padding:5px!important}.kpi-value-input{width:80px!important;padding:5px!important;font-size:.95em;text-align:center}.risk-input{flex:1;font-size:.95em;padding:5px!important}.resolved-risk{background:#e8f5e9;border-left:4px solid #4caf50;padding:8px;margin:6px 0;border-radius:4px;position:relative}.pending-risk{background:#fff8e1;border-left:4px solid #ff9800;padding:8px;margin:6px 0;border-radius:4px}.resolved-actions{position:absolute;right:8px;top:8px}.search-box{margin:10px 0}#searchInput{width:100%;padding:8px;border:1px solid #ccc;border-radius:5px}small{color:#666;font-size:.9em}@media (max-width:768px){.container{flex-direction:column}.resolved-risk{padding-right:30px}}footer{background:#e8f5e9;color:#1b5e20;text-align:center;padding:8px;font-size:.9em;margin-top:20px;border-radius:0 0 8px 8px}
+  </style>
+</head>
+<body>
+  <h1>Supervisor de Seguridad<br><small>Chile</small></h1>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Buscar en todo el sistema..." onkeyup="liveSearch()" />
+    <button class="btn btn-toggle" onclick="toggleShowAll()">👁️ Mostrar todas las instalaciones</button>
+  </div>
+
+  <div class="container">
+    <div class="left-panel panel">
+      <h2>🏢 Mis Instalaciones</h2>
+      <input type="text" id="instName" placeholder="Nombre (ej: PF4, Agrosuper)" maxlength="60" onkeypress="if(event.key==='Enter') addInstallation()" />
+      <button class="btn" onclick="addInstallation()">+ Agregar Instalación</button>
+      <div id="installationsList"></div>
+      <button class="btn btn-export" style="margin-top:15px;" onclick="exportData()">📤 Exportar mis datos</button>
+    </div>
+
+    <div class="right-panel panel">
+      <h2>📚 Referencia Rápida</h2>
+      
+      <div class="ref-section">
+        <strong>📌 Normativa Chilena</strong>
+        <ul>
+          <li><strong>Ley 16.744</strong>: Seguro accidentes.</li>
+          <li><strong>DS 594/2000</strong>: Condiciones en lugares de trabajo.</li>
+        </ul>
+      </div>
+
+      <div class="ref-section">
+        <strong>⚠️ Riesgos Industriales</strong>
+        <ul>
+          <li>Eléctrico, caídas, cargas, ruido, químicos, térmicos.</li>
+        </ul>
+      </div>
+
+      <div class="ref-section">
+        <strong>📊 KPI Recomendados</strong>
+        <ul>
+          <li>% inspecciones completadas</li>
+          <li>% hallazgos resueltos en 48h</li>
+          <li>% uso correcto de EPP</li>
+          <li>Días sin accidentes</li>
+        </ul>
+      </div>
+
+      <div class="ref-section">
+        <strong>✅ Caso Agrosuper Huechuraba (2024)</strong>
+        <p>Checklist digital + KPI visibles → 40% menos hallazgos críticos en 3 meses.</p>
+      </div>
+
+      <h2 style="margin-top:20px;">✏️ Mis Notas</h2>
+<input type="text" id="newNote" placeholder="Escribe una nota..." maxlength="150" onkeypress="if(event.key==='Enter') addNote()" style="margin:5px 0;" />
+<button class="btn btn-blue" onclick="addNote()">+ Agregar nota</button>
+<div id="notesList" style="margin-top:10px;"></div>
+
+    </div>
+  </div>
+
+  <footer style="background:#e8f5e9; color:#1b5e20; text-align:center; padding:10px; font-size:0.85em; margin-top:20px; border-radius:0 0 8px 8px; line-height:1.4;">
+  © 🔒 2025 Diego Arriagada Zamora – Todos los derechos reservados 🛡️.<br>
+  <small>Prohibida su copia, distribución o modificación sin autorización expresa del creador.</small>
+</footer>
+
+  <script>
+    // --- Licencia: registro de usuario ---
+    let userInfo = JSON.parse(localStorage.getItem('supervisor_user')) || null;
+    if (!userInfo) {
+      const name = prompt("🔐 Bienvenido a Supervisor Integral\n\nIngresa tu nombre:");
+      const lastName = prompt("Ingresa tu apellido:");
+      const email = prompt("Ingresa tu correo (para registro):");
+      if (name && lastName && email) {
+        userInfo = { name, lastName, email, registeredAt: new Date().toISOString() };
+        localStorage.setItem('supervisor_user', JSON.stringify(userInfo));
+      } else {
+        alert("⚠️ Registro incompleto. La app funcionará, pero sin licencia válida.");
+      }
+    }
+
+    // Mostrar info de usuario en notas (opcional)
+    if (userInfo) {
+      document.querySelector('.right-panel').insertAdjacentHTML('afterbegin', 
+        `<div style="background:#e3f2fd; padding:8px; border-radius:4px; margin-bottom:10px; font-size:0.9em;">
+          <strong>👤 ${userInfo.name} ${userInfo.lastName}</strong><br>
+          <small>${userInfo.email}</small>
+        </div>`
+      );
+    }
+
+    // --- Resto del sistema (igual que v7, con mejora en texto de tiempo) ---
+    let installations = JSON.parse(localStorage.getItem('installations')) || [];
+    installations = installations.map(inst => {
+      const kpis = inst.kpis || [];
+      let risks = inst.risks || [];
+      if (risks.length > 0 && typeof risks[0] === 'string') {
+        risks = risks.map(desc => ({
+          description: desc,
+          createdAt: new Date().toISOString(),
+          resolvedAt: null,
+          isResolved: false
+        }));
+      }
+      return { name: inst.name, kpis, risks };
+    });
+    let userNotes = localStorage.getItem('userNotes') || '';
+    let showAll = false;
+
+    function isInstallationComplete(inst) {
+      const allKpis100 = inst.kpis.every(kpi => {
+        const val = (kpi.value || '').toString().replace('%', '').trim();
+        return val === '100';
+      });
+      const noPendingRisks = inst.risks.every(r => r.isResolved);
+      return inst.kpis.length > 0 && allKpis100 && noPendingRisks;
+    }
+
+    function formatTimeDiff(created, resolved) {
+      if (!created || !resolved) return 'Sin tiempo';
+      const c = new Date(created).getTime();
+      const r = new Date(resolved).getTime();
+      const diff = r - c;
+      if (diff < 0) return 'Tiempo inválido';
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      if (h === 0 && m === 0) return '<1 min';
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    function render() {
+      const list = document.getElementById('installationsList');
+      list.innerHTML = '';
+      
+      installations.forEach((inst, index) => {
+        const isComplete = isInstallationComplete(inst);
+        const shouldShow = showAll || !isComplete;
+        const div = document.createElement('div');
+        div.className = 'inst-card';
+        div.style.display = shouldShow ? 'block' : 'none';
+        const statusClass = isComplete ? 'status-green' : 'status-red';
+        const statusText = isComplete ? '✅ Completo' : '🔴 Pendiente';
+        
+        let html = `
+          <div class="inst-header">
+            <span class="status-badge ${statusClass}">${statusText}</span>
+            <span style="flex:1;">${inst.name}</span>
+            <button class="btn-red" onclick="deleteInstallation(${index})">🗑️</button>
+          </div>
+        `;
+
+        // --- KPI ---
+        html += `<h3>📊 KPI</h3>`;
+        if (inst.kpis.length === 0) {
+          html += '<small>Aún no hay KPI</small>';
+        } else {
+          inst.kpis.forEach((kpi, k) => {
+            html += `
+              <div class="kpi-item">
+                <input type="text" class="kpi-label-input" value="${kpi.label || ''}" 
+                  oninput="updateKpiLabel(${index}, ${k}, this.value)">
+                <input type="text" class="kpi-value-input" value="${kpi.value || ''}" 
+                  oninput="updateKpiValue(${index}, ${k}, this.value)" placeholder="% o número">
+                <button class="btn-red" onclick="deleteKpi(${index}, ${k})">🗑️</button>
+              </div>
+            `;
+          });
+        }
+        html += `
+          <input type="text" id="newKpi-${index}" placeholder="Nombre del KPI" maxlength="50" 
+            onkeypress="if(event.key==='Enter') addKpi(${index})" style="margin-top:8px;" />
+          <button class="btn btn-blue" style="padding:5px;font-size:0.9em;margin:6px 0 12px 0;" 
+            onclick="addKpi(${index})">+ Agregar KPI</button>
+        `;
+
+        // --- Riesgos Pendientes ---
+        html += `<h3>⚠️ Riesgos Detectados</h3>`;
+        const pendingRisks = inst.risks.filter(r => !r.isResolved);
+        if (pendingRisks.length === 0) {
+          html += '<small>No hay riesgos pendientes</small>';
+        } else {
+          pendingRisks.forEach((risk, rIndex) => {
+            const realIndex = inst.risks.findIndex(r => r === risk);
+            html += `
+              <div class="pending-risk">
+                <input type="text" value="${risk.description}" 
+                  oninput="updateRiskDesc(${index}, ${realIndex}, this.value)"
+                  style="width:75%; padding:4px; font-size:0.95em; border:1px solid #ccc; border-radius:3px;">
+                <label style="display:inline-block; margin-left:8px;">
+                  <input type="checkbox" ${risk.isResolved ? 'checked' : ''} 
+                    onchange="toggleRiskResolved(${index}, ${realIndex})"> Corregido
+                </label>
+                <button class="btn-red" style="padding:2px 6px; font-size:0.8em; margin-left:5px;" 
+                  onclick="deleteRisk(${index}, ${realIndex})">🗑️</button>
+              </div>
+            `;
+          });
+        }
+
+        // --- Agregar riesgo ---
+        html += `
+          <input type="text" id="newRisk-${index}" placeholder="Ej: piso mojado en zona de empaque" maxlength="100" 
+            onkeypress="if(event.key==='Enter') addRisk(${index})" style="margin-top:8px;" />
+          <button class="btn btn-blue" style="padding:5px;font-size:0.9em;margin-top:6px;" 
+            onclick="addRisk(${index})">+ Agregar Riesgo</button>
+        `;
+
+        // --- Riesgos Corregidos ---
+        const resolvedRisks = inst.risks.filter(r => r.isResolved);
+        if (resolvedRisks.length > 0) {
+          html += `<h3 style="color:#4caf50;">✅ Riesgos Corregidos</h3>`;
+          resolvedRisks.forEach((risk, rIndex) => {
+            const realIndex = inst.risks.findIndex(r => r === risk);
+            const timeText = formatTimeDiff(risk.createdAt, risk.resolvedAt);
+            html += `
+              <div class="resolved-risk">
+                ${risk.description} <small><strong>Tiempo de demora:</strong> ${timeText}</small>
+                <div class="resolved-actions">
+                  <button class="btn-red" style="padding:2px 6px; font-size:0.8em;" 
+                    onclick="deleteRisk(${index}, ${realIndex})">🗑️</button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        div.innerHTML = html;
+        list.appendChild(div);
+      });
+
+      document.getElementById('notesInput').value = userNotes;
+      document.getElementById('notesDisplay').innerText = userNotes || 'No hay notas.';
+    }
+
+    // --- Funciones (igual que antes) ---
+    function addInstallation() {
+      const name = document.getElementById('instName').value.trim();
+      if (!name) return alert('Ingresa un nombre.');
+      if (installations.length >= 10) return alert('Máximo 10 instalaciones.');
+      installations.push({ name, kpis: [], risks: [] });
+      document.getElementById('instName').value = '';
+      saveAll();
+    }
+
+    function deleteInstallation(index) {
+      if (confirm('¿Eliminar esta instalación y todos sus datos?')) {
+        installations.splice(index, 1);
+        saveAll();
+      }
+    }
+
+    function addKpi(i) {
+      const input = document.getElementById(`newKpi-${i}`);
+      const label = input.value.trim();
+      if (!label) return alert('Nombre del KPI.');
+      installations[i].kpis.push({ label, value: '' });
+      input.value = '';
+      saveAll();
+    }
+
+    // Cargar notas desde localStorage (ahora es un array)
+let userNotesList = JSON.parse(localStorage.getItem('userNotesList')) || [];
+
+function addNote() {
+  const input = document.getElementById('newNote');
+  const text = input.value.trim();
+  if (!text) return alert('Escribe una nota.');
+  userNotesList.push(text);
+  input.value = '';
+  saveNotesList();
+  renderNotes();
+}
+
+function deleteNote(index) {
+  userNotesList.splice(index, 1);
+  saveNotesList();
+  renderNotes();
+}
+
+function saveNotesList() {
+  localStorage.setItem('userNotesList', JSON.stringify(userNotesList));
+}
+
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  list.innerHTML = '';
+  if (userNotesList.length === 0) {
+    list.innerHTML = '<small>Aún no hay notas</small>';
+    return;
+  }
+  userNotesList.forEach((note, i) => {
+    const div = document.createElement('div');
+    div.style = 'background:#eef5f0; padding:6px; border-radius:4px; margin:4px 0; display:flex; justify-content:space-between; align-items:center;';
+    div.innerHTML = `
+      <span>${note}</span>
+      <button class="btn-red" style="padding:2px 6px; font-size:0.8em;" onclick="deleteNote(${i})">🗑️</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+    function updateKpiLabel(i, k, label) { installations[i].kpis[k].label = label; saveAll(); }
+    function updateKpiValue(i, k, value) { installations[i].kpis[k].value = value; saveAll(); }
+    function deleteKpi(i, k) { installations[i].kpis.splice(k, 1); saveAll(); }
+
+    function addRisk(i) {
+      const input = document.getElementById(`newRisk-${i}`);
+      const desc = input.value.trim();
+      if (!desc) return alert('Describe el riesgo.');
+      installations[i].risks.push({
+        description: desc,
+        createdAt: new Date().toISOString(),
+        resolvedAt: null,
+        isResolved: false
+      });
+      input.value = '';
+      saveAll();
+    }
+
+    function updateRiskDesc(i, r, desc) { installations[i].risks[r].description = desc; saveAll(); }
+    function deleteRisk(i, r) { installations[i].risks.splice(r, 1); saveAll(); }
+
+    function toggleRiskResolved(i, r) {
+      const risk = installations[i].risks[r];
+      risk.isResolved = !risk.isResolved;
+      risk.resolvedAt = risk.isResolved ? new Date().toISOString() : null;
+      saveAll();
+    }
+
+    function saveNotes() {
+      userNotes = document.getElementById('notesInput').value;
+      localStorage.setItem('userNotes', userNotes);
+      render();
+      renderNotes();
+    }
+
+    function clearNotes() {
+  if (confirm('¿Eliminar todas las notas?')) {
+    userNotes = '';
+    localStorage.removeItem('userNotes');
+    document.getElementById('notesInput').value = '';
+    render();
+    renderNotes();
+  }
+}
+    function liveSearch() {
+      const term = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.inst-card');
+      if (term === '') {
+        render();
+        return;
+      }
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(term) ? 'block' : 'none';
+      });
+    }
+
+    function toggleShowAll() {
+      showAll = !showAll;
+      render();
+      document.querySelector('.btn-toggle').textContent = showAll ? '👁️ Ocultar completadas' : '👁️ Mostrar todas las instalaciones';
+    }
+
+    function exportData() {
+      const data = { installations, notes: userNotes, license: userInfo };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'supervisor_datos_licencia.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function saveAll() {
+      localStorage.setItem('installations', JSON.stringify(installations));
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
